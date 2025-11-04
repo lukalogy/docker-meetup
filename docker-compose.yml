@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  h2-database:
+    image: oscarfonts/h2
+    container_name: h2-server
+    ports:
+      - "1521:1521"
+      - "81:81"
+    environment:
+      - H2_OPTIONS=-ifNotExists
+    volumes:
+      - /Users/lukachapukhin/Downloads/banking-api-test/src/main/resources/db/migration:/opt/h2-data
+    networks:
+      - app-network
+
+  spring-boot-app:
+    build: .
+    container_name: spring-app
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:h2:tcp://h2-database:1521/./testdb
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=password
+    depends_on:
+      - h2-database
+    networks:
+      - app-network
+
+volumes:
+  h2-data:
+
+networks:
+  app-network:
+    driver: bridge
+
+#  docker run -d \
+#  --name h2-server \
+#  -p 1521:1521 \
+#  -p 81:81 \
+#  -v /Users/lukachapukhin/Downloads/banking-api-test/src/main/resources/db/migration:/opt/h2-data \
+#  -e H2_OPTIONS='-ifNotExists' \
+#  oscarfonts/h2
